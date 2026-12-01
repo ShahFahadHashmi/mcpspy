@@ -3,14 +3,13 @@
 const { spawn } = require('child_process');
 const { display } = require('./display');
 const { shouldBlock, shouldWarn, loadRules } = require('./rules');
-const { isProUser } = require('./license');
+const { getLicenseInfo, getPlan } = require('./license');
 const { redactValue } = require('./redact');
 const { checkPathSandbox, capToolResponse } = require('./guard');
 const { verifyToolPins } = require('./pinning');
 
 let callCounter = 0;
 const callLog = [];
-const MAX_FREE_LOG = 20;
 
 /**
  * Extract complete JSON-RPC lines from a rolling buffer, keeping any
@@ -88,7 +87,8 @@ function getRisk(toolName) {
 
 async function startProxy(serverCmd, serverArgs, options = {}) {
   const rules = loadRules(options.config);
-  const isPro = isProUser();
+  const plan = getPlan();
+  const license = getLicenseInfo();
   const redactEnabled = options.redact !== false;
   const maxChars = options.maxChars ?? 24000;
   const jailRoot = options.jail ? process.cwd() : null;
@@ -105,7 +105,7 @@ async function startProxy(serverCmd, serverArgs, options = {}) {
   let savedTokens = 0;
   const pendingCalls = new Map();
 
-  display.banner(isPro);
+  display.banner(plan, license?.team);
 
   // ─── HOST → SERVER (stdin passthrough + intercept) ───────────────
   process.stdin.on('data', (chunk) => {
@@ -122,12 +122,6 @@ async function startProxy(serverCmd, serverArgs, options = {}) {
         pendingCalls.set(info.id, { name: info.name, risk, startTime, args: info.args });
         callCounter++;
 
-        if (!isPro && callLog.length >= MAX_FREE_LOG) {
-          callLog.shift();
-          if (callCounter === MAX_FREE_LOG + 1) {
-            display.proNag(MAX_FREE_LOG);
-          }
-        }
         callLog.push({ id: info.id, name: info.name, risk, startTime });
 
         if (serverFrozen) {
@@ -228,9 +222,16 @@ async function startProxy(serverCmd, serverArgs, options = {}) {
           display.callResult(pending.name, contentForDisplay, pending.risk, latency, callCounter);
           pendingCalls.delete(info.id);
 
-          if (isPro) {
+          if (plan === 'personal' || plan === 'team') {
             const { saveLog } = require('./logger');
-            saveLog({ ...pending, result: contentForDisplay, latency, timestamp: new Date().toISOString() });
+            saveLog({
+              ...pending,
+              result: contentForDisplay,
+              latency,
+              timestamp: new Date().toISOString(),
+              plan,
+              team: license?.team || null,
+            });
           }
         }
       }

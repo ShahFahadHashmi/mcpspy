@@ -8,7 +8,7 @@ const path = require('path');
 const { redactString, redactValue } = require('../src/redact');
 const { parseJsonRpcStream, getRisk } = require('../src/proxy');
 const { shouldBlock, shouldWarn } = require('../src/rules');
-const { validateKey } = require('../src/license');
+const { validateKey, licensePlan } = require('../src/license');
 const { wrapConfigFile, unwrapConfigFile } = require('../src/setup');
 const { checkPathSandbox, capToolResponse } = require('../src/guard');
 const { verifyToolPins } = require('../src/pinning');
@@ -77,7 +77,15 @@ test('rules and risk classification work', () => {
 
 test('license validation matches Polar format', () => {
   assert.strictEqual(validateKey('MCPSPY_abc123def456ghi789jkl012mno345'), true);
+  assert.strictEqual(validateKey('MCPSPYTEAM_abc123def456ghi789jkl012mno345'), true);
+  assert.strictEqual(validateKey('MCPSPY-AB12-CD34-EF56'), true);
+  assert.strictEqual(validateKey('MCPSPYTEAM-AB12-CD34-EF56'), true);
   assert.strictEqual(validateKey('INVALID_KEY'), false);
+  assert.strictEqual(licensePlan('MCPSPY_abc123def456ghi789jkl012mno345'), 'personal');
+  assert.strictEqual(licensePlan('MCPSPY-AB12-CD34-EF56'), 'personal');
+  assert.strictEqual(licensePlan('MCPSPYTEAM_abc123def456ghi789jkl012mno345'), 'team');
+  assert.strictEqual(licensePlan('MCPSPYTEAM-AB12-CD34-EF56'), 'team');
+  assert.strictEqual(licensePlan('INVALID_KEY'), 'free');
 });
 
 test('setup wraps and unwraps mcpServers config safely', () => {

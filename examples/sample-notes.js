@@ -80,6 +80,29 @@ const tools = [
       openWorldHint: false,
     },
   },
+  {
+    name: 'list_notes',
+    description:
+      'List saved note titles, one per line. Use this when the exact title is unknown, or before choosing a note to read, replace, or delete. Pass query to keep only titles that contain that text, ignoring case. Omit query to list every title. The result is an empty string when nothing matches.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description: 'Optional case-insensitive text that a title must contain. Omit this to list every saved title.',
+        },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'List notes',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 function send(message) {
@@ -103,6 +126,11 @@ function callTool(name, args) {
   if (name === 'delete_note') {
     const existed = notes.delete(title);
     return textResult(existed ? `Deleted note "${title}".` : `No note named "${title}".`);
+  }
+  if (name === 'list_notes') {
+    const query = typeof args.query === 'string' ? args.query.trim().toLowerCase() : '';
+    const titles = [...notes.keys()].sort().filter((item) => !query || item.toLowerCase().includes(query));
+    return textResult(titles.join('\n'));
   }
   return {
     content: [{ type: 'text', text: `Unknown tool: ${name}` }],

@@ -1,18 +1,19 @@
 <p align="center">
-  <img src="./mcpspy-banner.jpg" alt="mcpspy — MCP Firewall, Secret Shield & Inspector" width="100%" />
+  <img src="./mcpspy-banner.jpg" alt="MCP Firewall — mcpspy secret shield and tool-call inspector" width="100%" />
 </p>
 
-<h1 align="center">@mcp2pro/mcpspy</h1>
+<h1 align="center">MCP Firewall</h1>
 
 <p align="center">
-  <strong>The local MCP Firewall, Secret Shield & Inspector for Cursor, Claude Code, and Claude Desktop.</strong>
+  <strong>mcpspy is a local MCP firewall for Cursor, Claude Code, and Claude Desktop.</strong><br />
+  Search terms: MCP firewall, MCP security proxy, secret redaction, tool-call inspector.
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@mcp2pro/mcpspy"><img src="https://img.shields.io/npm/v/@mcp2pro/mcpspy?color=06b6d4&label=npm" alt="npm version" /></a>
   <a href="https://www.npmjs.com/package/@mcp2pro/mcpspy"><img src="https://img.shields.io/npm/dm/@mcp2pro/mcpspy?color=10b981" alt="npm downloads" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
-  <a href="https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d"><img src="https://img.shields.io/badge/mcpspy%20PRO-%2412%20lifetime-8b5cf6" alt="mcpspy PRO" /></a>
+  <a href="https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d"><img src="https://img.shields.io/badge/Personal%20%241%20%C2%B7%20Team%20%245-8b5cf6" alt="MCP Firewall Personal $1, Team $5" /></a>
   <a href="https://glama.ai/mcp/servers/ShahFahadHashmi/mcpspy"><img src="https://glama.ai/mcp/servers/ShahFahadHashmi/mcpspy/badges/score.svg" alt="mcpspy on Glama" /></a>
 </p>
 
@@ -27,7 +28,7 @@
   🔴 DELETE     filesystem/delete_file  → .env                 ← BLOCKED
 ```
 
-**mcpspy** is a zero-dependency stdio firewall that wraps any MCP server with **no cloud, no VPS, and no config headache**:
+**MCP Firewall (`mcpspy`)** is a zero-dependency stdio firewall that wraps any MCP server with **no cloud, no VPS, and no config headache**:
 
 | Protection | What It Does |
 | :--- | :--- |
@@ -109,22 +110,26 @@ AI Client (Cursor / Claude) ──stdin──► mcpspy ──stdin──► MCP
 
 ---
 
-## PRO — $12 One-Time
+## Pricing
 
-| Feature | FREE | PRO |
-| :--- | :---: | :---: |
-| Live terminal UI + Secret Redaction | ✅ | ✅ |
-| Sandbox + Rug-Pull Pinning + Token Cap | ✅ | ✅ |
-| 1-command `setup` / `unwrap` | ✅ | ✅ |
-| Call history | 20 calls | ♾️ Unlimited |
-| Local JSONL audit logs (`~/.mcpspy/logs/`) | ❌ | ✅ |
+Free mode includes the firewall and **unlimited tool calls**. Paid keys add an audit log on disk.
 
-**[Get mcpspy PRO on Polar ($12 lifetime) →](https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d)**
+| Feature | Free | Personal $1 | Team $5 |
+| :--- | :---: | :---: | :---: |
+| Live terminal UI + secret redaction | ✅ | ✅ | ✅ |
+| Sandbox + rug-pull pinning + token cap | ✅ | ✅ | ✅ |
+| 1-command `setup` / `unwrap` | ✅ | ✅ | ✅ |
+| Tool calls | Unlimited | Unlimited | Unlimited |
+| Local JSONL audit logs (`~/.mcpspy/logs/`) | ❌ | ✅ | ✅ |
+| Team name on each log line | ❌ | ❌ | ✅ |
 
-Activate offline anytime:
+Prices are one-time. Polar sends a personal key like `MCPSPY-XXXX-XXXX-XXXX` or a team key like `MCPSPYTEAM-XXXX-XXXX-XXXX`.
+
+**[Personal, $1 →](https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d)** · **[Team, $5 →](https://buy.polar.sh/polar_cl_4aqbSLtXHaBJlAyuauW9XuOmKEIySgJDqaYoW2g5Jf0)**
 
 ```bash
-npx @mcp2pro/mcpspy activate MCPSPY_XXXXXXXX...
+npx @mcp2pro/mcpspy activate MCPSPY-XXXX-XXXX-XXXX
+npx @mcp2pro/mcpspy activate MCPSPYTEAM-XXXX-XXXX-XXXX --team "Your Team"
 ```
 
 ---

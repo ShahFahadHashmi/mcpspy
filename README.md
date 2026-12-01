@@ -13,6 +13,7 @@
   <a href="https://www.npmjs.com/package/@mcp2pro/mcpspy"><img src="https://img.shields.io/npm/dm/@mcp2pro/mcpspy?color=10b981" alt="npm downloads" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
   <a href="https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d"><img src="https://img.shields.io/badge/mcpspy%20PRO-%2412%20lifetime-8b5cf6" alt="mcpspy PRO" /></a>
+  <a href="https://glama.ai/mcp/servers/ShahFahadHashmi/mcpspy"><img src="https://glama.ai/mcp/servers/ShahFahadHashmi/mcpspy/badges/score.svg" alt="mcpspy on Glama" /></a>
 </p>
 
 ---

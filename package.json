@@ -1,24 +1,26 @@
 {
   "name": "@mcp2pro/mcpspy",
-  "version": "1.2.2",
-  "description": "MCP Firewall, Secret Shield & Inspector: auto-redact leaked API keys/.env secrets, block path traversal, detect rug-pull schema changes, and cap token bloat.",
+  "version": "1.3.0",
+  "description": "MCP firewall for Cursor and Claude. Local stdio proxy that redacts secrets, blocks risky MCP tool calls, pins tool schemas, and caps oversized responses. Unlimited free calls.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ShahFahadHashmi/mcpspy.git"
   },
   "keywords": [
+    "mcp-firewall",
     "mcp",
+    "firewall",
+    "mcp-security",
+    "mcp-proxy",
+    "secret-redaction",
     "model-context-protocol",
     "ai-agent",
     "cursor",
     "claude",
-    "debug",
     "inspector",
     "proxy",
     "stdio",
-    "tool-call",
-    "monitoring",
-    "llm"
+    "tool-call"
   ],
   "homepage": "https://github.com/ShahFahadHashmi/mcpspy#readme",
   "bugs": {

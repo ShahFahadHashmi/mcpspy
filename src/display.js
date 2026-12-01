@@ -41,7 +41,7 @@ const riskLabel = {
 };
 
 const display = {
-  banner(isPro) {
+  banner(plan, teamName) {
     process.stderr.write('\n');
     process.stderr.write(`${BOLD}${CYAN}  ███╗   ███╗ ██████╗██████╗ ███████╗██████╗ ██╗   ██╗${R}\n`);
     process.stderr.write(`${BOLD}${CYAN}  ████╗ ████║██╔════╝██╔══██╗██╔════╝██╔══██╗╚██╗ ██╔╝${R}\n`);
@@ -50,7 +50,12 @@ const display = {
     process.stderr.write(`${BOLD}${CYAN}  ██║ ╚═╝ ██║╚██████╗██║     ███████║██║        ██║   ${R}\n`);
     process.stderr.write(`${BOLD}${CYAN}  ╚═╝     ╚═╝ ╚═════╝╚═╝     ╚══════╝╚═╝        ╚═╝   ${R}\n`);
     process.stderr.write('\n');
-    process.stderr.write(`  ${BOLD}MCP Tool Call Inspector${R}  ${DIM}v1.2.0${R}  ${isPro ? `${MAGENTA}${BOLD}◆ PRO${R}` : `${DIM}FREE (20 calls logged)${R}`}\n`);
+    const badge = plan === 'team'
+      ? `${MAGENTA}${BOLD}◆ TEAM${R}${teamName ? ` ${DIM}${teamName}${R}` : ''}`
+      : plan === 'personal'
+        ? `${MAGENTA}${BOLD}◆ PERSONAL${R}`
+        : `${DIM}FREE · unlimited calls${R}`;
+    process.stderr.write(`  ${BOLD}MCP Firewall${R}  ${DIM}v1.3.0${R}  ${badge}\n`);
     process.stderr.write(`  ${DIM}Watching every move your AI agent makes...${R}\n`);
     process.stderr.write(`  ${DIM}${'─'.repeat(55)}${R}\n\n`);
   },
@@ -146,13 +151,6 @@ const display = {
 
   error(msg) {
     process.stderr.write(`  ${RED}${BOLD}ERROR:${R} ${msg}\n`);
-  },
-
-  proNag(callCount) {
-    process.stderr.write(
-      `\n  ${DIM}─── Free limit: ${callCount}/20 calls logged. ` +
-      `Upgrade → ${CYAN}https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d${R}${DIM} ───${R}\n\n`
-    );
   },
 };
 

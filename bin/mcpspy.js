@@ -2,13 +2,15 @@
 'use strict';
 
 const { startProxy } = require('../src/proxy');
-const { activateLicense, getLicenseInfo, isProUser } = require('../src/license');
+const { activateLicense, getLicenseInfo, getPlan } = require('../src/license');
 const { writeDefaultConfig } = require('../src/rules');
 const { getLogPath } = require('../src/logger');
 const { runSetup, runUnwrap } = require('../src/setup');
 const { clearPins } = require('../src/pinning');
 
 const POLAR_URL = 'https://polar.sh/ai-forve-your-saas-developer/products/f679e369-bc00-455b-91f6-d63e89263a6d';
+const PERSONAL_PRICE = '$1';
+const TEAM_PRICE = '$5';
 const args = process.argv.slice(2);
 
 // ─── Commands ────────────────────────────────────────────────────────────────
@@ -57,17 +59,22 @@ if (args[0] === 'trust') {
 
 if (args[0] === 'activate') {
   const key = args[1];
-  if (!key) {
-    console.error('Usage: mcpspy activate MCPSPY_XXXXXXXX...');
+  const teamFlag = args.indexOf('--team');
+  const teamName = teamFlag !== -1 ? args[teamFlag + 1] : '';
+  if (!key || key === '--team') {
+    console.error('Usage: mcpspy activate MCPSPY-XXXX-XXXX-XXXX');
+    console.error('       mcpspy activate MCPSPYTEAM-XXXX-XXXX-XXXX --team "Your Team"');
     process.exit(1);
   }
-  const ok = activateLicense(key);
+  const ok = activateLicense(key, teamName);
   if (ok) {
-    console.log('\n  ✅  License activated! You now have mcpspy PRO.\n');
-    console.log('  Run your MCP server as usual:\n');
+    const plan = getPlan();
+    const label = plan === 'team' ? `Team${teamName ? ` (${teamName})` : ''}` : 'Personal';
+    console.log(`\n  ✅  License activated. MCP Firewall ${label} is on.\n`);
+    console.log('  Audit logs will be written to ~/.mcpspy/logs/\n');
     console.log('  npx @mcp2pro/mcpspy -- <your-mcp-server-command>\n');
   } else {
-    console.error(`\n  ❌  Invalid license key. Buy one at ${POLAR_URL}\n`);
+    console.error(`\n  ❌  Invalid license key. Personal is ${PERSONAL_PRICE}, Team is ${TEAM_PRICE}: ${POLAR_URL}\n`);
     process.exit(1);
   }
   process.exit(0);
@@ -75,13 +82,16 @@ if (args[0] === 'activate') {
 
 if (args[0] === 'status') {
   const info = getLicenseInfo();
-  const pro = isProUser();
-  if (pro && info) {
-    console.log(`\n  mcpspy PRO — licensed since ${new Date(info.activatedAt).toDateString()}\n`);
+  const plan = getPlan();
+  if (plan === 'team' && info) {
+    console.log(`\n  MCP Firewall Team${info.team ? ` — ${info.team}` : ''} — licensed since ${new Date(info.activatedAt).toDateString()}\n`);
+  } else if (plan === 'personal' && info) {
+    console.log(`\n  MCP Firewall Personal — licensed since ${new Date(info.activatedAt).toDateString()}\n`);
   } else {
-    console.log(`\n  mcpspy FREE — upgrade at ${POLAR_URL}\n`);
+    console.log(`\n  MCP Firewall Free — unlimited calls. Personal audit logs ${PERSONAL_PRICE}. Team ${TEAM_PRICE}.\n`);
+    console.log(`  ${POLAR_URL}\n`);
   }
-  if (pro) console.log(`  Logs saved to: ${getLogPath()}\n`);
+  if (plan !== 'free') console.log(`  Logs saved to: ${getLogPath()}\n`);
   process.exit(0);
 }
 
@@ -98,7 +108,7 @@ if (args[0] === 'init') {
 
 if (args[0] === '--help' || args[0] === '-h' || args.length === 0) {
   console.log(`
-  mcpspy — MCP Firewall, Secret Shield & Inspector
+  MCP Firewall (mcpspy) — local firewall for MCP tool calls
 
   USAGE
     npx @mcp2pro/mcpspy [flags] -- <mcp-server-command> [server-args...]
@@ -119,13 +129,21 @@ if (args[0] === '--help' || args[0] === '-h' || args.length === 0) {
     unwrap                 Remove mcpspy wrapper from Cursor & Claude Desktop
     trust                  Re-trust changed MCP tool schemas
     init                   Create default rules file at ~/.mcpspy/rules.json
-    activate <KEY>         Activate your PRO license
+    activate <KEY>         Activate a Personal (${PERSONAL_PRICE}) or Team (${TEAM_PRICE}) key
     status                 Show license status
 
-  PRO features ($12 one-time)
-    ✓ Unlimited call log history (saved to ~/.mcpspy/logs/)
-    ✓ Custom block/warn rules
-    ✓ Export session logs as JSONL
+  Free
+    ✓ Firewall, secret redaction, sandbox, schema pinning, token cap
+    ✓ Unlimited tool calls
+
+  Personal ${PERSONAL_PRICE} one-time
+    ✓ JSONL audit logs in ~/.mcpspy/logs/
+    Key format: MCPSPY-XXXX-XXXX-XXXX
+
+  Team ${TEAM_PRICE} one-time
+    ✓ JSONL audit logs tagged with your team name
+    Key format: MCPSPYTEAM-XXXX-XXXX-XXXX
+    npx @mcp2pro/mcpspy activate MCPSPYTEAM-XXXX-XXXX-XXXX --team "Your Team"
 
     Buy at: ${POLAR_URL}
 `);
